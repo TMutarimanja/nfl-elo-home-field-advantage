@@ -67,10 +67,18 @@ p1 <- ggplot(hfa, aes(season, prob)) +
   labs(title = "Home-field advantage held for 19 years, then disappeared",
        subtitle = "When both teams are equally strong",
        x = "Season", y = "Chance the home team wins",
-       caption = "Estimated with logistic regression on Elo ratings. 5,805 games. Source: FiveThirtyEight NFL Elo.") +
-  theme_swd
+       caption = "So what: forecasts built on pre-2019 data overrate home teams,\nso re-estimate home advantage every season.") +
+  theme_swd +
+  theme(plot.caption = element_text(face = "bold", size = 11.5, colour = ink, hjust = 0),
+        plot.margin = margin(14, 18, 30, 14), plot.caption.position = "plot")
 
-ggsave("images/home-field-advantage-by-season.png", p1, width = 8.5, height = 5, dpi = 150)
+# Save, then add the source line under the "So what" caption.
+png("images/home-field-advantage-by-season.png", width = 8.5, height = 5.4, units = "in", res = 150)
+print(p1)
+grid::grid.text("Estimated with logistic regression on Elo ratings. 5,805 games. Source: FiveThirtyEight NFL Elo.",
+                x = grid::unit(14, "pt"), y = grid::unit(12, "pt"), hjust = 0,
+                gp = grid::gpar(col = ink2, fontsize = 10))
+invisible(dev.off())
 
 # 2. Win chance by strength difference ------------------------------------------
 m <- glm(home_win ~ elo_diff, data = games_home, family = binomial)
