@@ -20,10 +20,12 @@ theme_swd <- theme_minimal(base_size = 13) +
     panel.grid = element_blank(),
     plot.title = element_text(face = "bold", size = 17, colour = ink),
     plot.subtitle = element_text(colour = ink2, size = 12.5, margin = margin(4, 0, 14, 0)),
-    plot.caption = element_text(colour = ink2, size = 9.5, hjust = 0),
+    plot.caption = element_text(colour = ink2, size = 10.5, hjust = 0),
     plot.title.position = "plot", plot.caption.position = "plot",
     axis.text = element_text(colour = ink2),
-    axis.title = element_text(colour = ink2),
+    axis.title = element_text(colour = ink2, size = 11.5),
+    axis.title.x = element_text(hjust = 0, margin = margin(8, 0, 0, 0)),  # axis titles at the left / top
+    axis.title.y = element_text(hjust = 1, margin = margin(0, 8, 0, 0)),
     plot.background = element_rect(fill = "white", colour = NA),
     plot.margin = margin(14, 18, 10, 14)
   )
@@ -63,12 +65,12 @@ p1 <- ggplot(hfa, aes(season, prob)) +
                      breaks = c(0.5, 0.55, 0.6, 0.65)) +
   scale_x_continuous(breaks = seq(2000, 2020, 5), limits = c(1999.5, 2021.5)) +
   labs(title = "Home-field advantage held for 19 years, then disappeared",
-       subtitle = "Chance the home team wins when both teams are equally strong, by season",
-       x = NULL, y = NULL,
+       subtitle = "When both teams are equally strong",
+       x = "Season", y = "Chance the home team wins",
        caption = "Estimated with logistic regression on Elo ratings. 5,805 games. Source: FiveThirtyEight NFL Elo.") +
   theme_swd
 
-ggsave("images/home-field-advantage-by-season.png", p1, width = 10, height = 5.4, dpi = 150)
+ggsave("images/home-field-advantage-by-season.png", p1, width = 8.5, height = 5, dpi = 150)
 
 # 2. Win chance by strength difference ------------------------------------------
 m <- glm(home_win ~ elo_diff, data = games_home, family = binomial)
@@ -91,10 +93,10 @@ p2 <- ggplot(curve, aes(elo_diff, prob)) +
   scale_y_continuous(labels = percent_format(accuracy = 1), limits = c(0, 1),
                      breaks = c(0, 0.25, 0.5, 0.75, 1)) +
   labs(title = "The stronger team usually wins, and home teams get a head start",
-       subtitle = "Chance the home team wins, by difference in team strength (Elo rating)",
-       x = "Home team's Elo minus away team's Elo", y = NULL,
+       subtitle = "Elo rating = a score for how strong each team is",
+       x = "Home team's Elo rating minus away team's Elo rating", y = "Chance the home team wins",
        caption = "Logistic regression on 5,805 NFL games, 2000–2021. Source: FiveThirtyEight NFL Elo.") +
   theme_swd
 
-ggsave("images/win-probability.png", p2, width = 10, height = 5.4, dpi = 150)
+ggsave("images/win-probability.png", p2, width = 8.5, height = 5, dpi = 150)
 cat("saved charts to images\n")
