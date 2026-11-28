@@ -1,60 +1,39 @@
-# NFL Home-Field Advantage Is Real — and Then It Collapsed
+# NFL Home-Field Advantage: Real, Then Gone
 
-**Logistic regression on 5,805 NFL games (2000–2021) using FiveThirtyEight Elo ratings.**
+We used R to check whether NFL teams really win more often at home, and whether that has changed over time.
 
-`R` · `dplyr` · `ggplot2` · `glm` (logistic regression) · `pROC` · R Markdown
+**Tools:** R, dplyr, ggplot2, logistic regression, R Markdown
 
 ![Home-field advantage by season](images/home-field-advantage-by-season.png)
 
-## The question
+## Why
 
-Does playing at home still help an NFL team win once you control for how good each team is — and has that edge changed over time?
+People often say playing at home helps a team win. We wanted to test it properly by comparing teams of similar strength, so that a strong home team doesn't make home advantage look bigger than it is.
 
-## Key findings
+## What we did
 
-| | Result |
-|---|---|
-| **Team strength dominates** | A 100-point Elo edge multiplies the odds of winning by **1.70×** |
-| **Home field is real** | Between evenly rated teams, the home side won **57.1%** of games (≈54 Elo points, p < 10⁻²³) |
-| **…until it wasn't** | Held near **58%** through 2018, then dropped to **51.6% (2019)**, **49.3% (2020, empty stadiums)**, **50.7% (2021)** — likelihood-ratio test p = 0.0018 |
-| **Model generalises** | Trained on 2000–2016, tested on 2017–2021: out-of-sample **AUC 0.690**, beating the "always pick the home team" baseline by **9.1 pp** accuracy |
-| **Drift shows up as miscalibration** | On held-out seasons the model over-predicts home wins by **3.8 pp** — a symptom of the collapse, not a bug |
+1. Used FiveThirtyEight's NFL Elo ratings (a score for how strong each team is) for 5,805 games from 2000 to 2021.
+2. Built a logistic regression model to predict the chance of a home win, based on the difference in team strength.
+3. Trained the model on 2000–2016 and tested it on 2017–2021 to see if it works on new seasons.
 
-**So what?** Any forecasting or betting model calibrated on pre-2019 data will systematically overrate home teams. Home advantage should be re-estimated per season, not treated as a constant.
+## What we found
 
-## What makes this analysis careful
+- **Team strength matters most.** Better-rated teams win much more often.
+- **Home advantage was real.** When two teams were evenly matched, the home team won about **57%** of the time.
+- **Then it disappeared.** It stayed near 58% until 2018, then dropped to about **50%** from 2019 to 2021, including 2020 when stadiums were empty.
+- The model predicted new seasons reasonably well, better than always picking the home team.
 
-- **Caught and corrected our own specification error.** Our first draft modelled home advantage as a `HomeGame` dummy — but the only comparison group was 61 neutral-site games, so the coefficient didn't measure home advantage at all. The corrected model estimates it from the intercept. The report shows both, side by side.
-- **Time-based train/test split** (not random) so the model never sees the future.
-- **Checked assumptions**: empirical log-odds are linear in Elo difference.
-- **Didn't trust in-sample calibration** — it is guaranteed to look perfect for a logistic model with an intercept; held-out calibration told the real story.
+## A mistake we fixed
 
-## Read the analysis
+Our first model measured home advantage the wrong way: it compared home games to only 61 neutral-site games. We noticed the problem, changed the model, and show both versions in the report.
 
-📄 **[Full report with code and charts](reports/analysis.md)**
+## Files
 
-## Repository structure
+- [`reports/analysis.md`](reports/analysis.md): full report with code and charts
+- [`nfl-elo-analysis.Rmd`](nfl-elo-analysis.Rmd): R Markdown source
+- [`data/nfl_elo.csv`](data/nfl_elo.csv): the dataset
 
-```
-├── nfl-elo-analysis.Rmd     # source: all code + narrative
-├── data/nfl_elo.csv         # FiveThirtyEight NFL Elo snapshot (1920–2021)
-├── reports/analysis.md      # rendered report (GitHub-readable)
-└── images/                  # headline figures
-```
+**Data:** [FiveThirtyEight NFL Elo](https://github.com/fivethirtyeight/data/tree/master/nfl-elo) (stopped updating after 2021)
 
-## Reproduce
-
-```r
-install.packages(c("dplyr","tidyr","readr","ggplot2","scales","pROC",
-                   "patchwork","knitr","kableExtra","rmarkdown"))
-rmarkdown::render("nfl-elo-analysis.Rmd",
-  output_format = rmarkdown::github_document(), output_dir = "reports")
-```
-
-## Data
-
-[FiveThirtyEight NFL Elo](https://github.com/fivethirtyeight/data/tree/master/nfl-elo) (CC BY 4.0). FiveThirtyEight stopped updating the series after the 2021 season.
-
-## Authors
-
-Tapiwanashe Mutarimanja and Rodney Chiwanga — Computational Mathematics, M.S. Data Analytics & Visualization, Yeshiva University (Fall 2025).
+---
+*Team project with Rodney Chiwanga, Computational Mathematics, M.S. Data Analytics & Visualization, Yeshiva University (Fall 2025)*
